@@ -1,0 +1,183 @@
+/* pages/portal/portal.wxss */
+.portal-container {
+  background: #f8f9fa;
+  min-height: 100vh;
+  padding-bottom: 100rpx;
+}
+
+/* 顶部横幅 */
+.banner-section {
+  background: linear-gradient(135deg, #0084ff 0%, #8db0d4 100%);
+  color: white;
+  padding: 60rpx 40rpx 40rpx;
+  border-radius: 0 0 40rpx 40rpx;
+}
+
+.banner-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.banner-subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+  margin-bottom: 50rpx;
+  line-height: 1.5;
+}
+
+.feature-grid {
+  display: flex;
+  justify-content: space-between;
+}
+
+.feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.feature-icon {
+  width: 80rpx;
+  height: 80rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.feature-text {
+  font-size: 24rpx;
+  text-align: center;
+}
+
+/* 应用场景 */
+.scenarios-section {
+  padding: 40rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.more-link {
+  font-size: 26rpx;
+  color: #1890ff;
+}
+
+.scenarios-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.scenario-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.scenario-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 16rpx;
+  margin-right: 24rpx;
+}
+
+.scenario-icon.education {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+}
+
+.scenario-icon.medical {
+  background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+}
+
+.scenario-icon.government {
+  background: linear-gradient(135deg, #45b7d1 0%, #96c93d 100%);
+}
+
+.scenario-content {
+  flex: 1;
+}
+
+.scenario-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin-bottom: 8rpx;
+}
+
+.scenario-desc {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 最新动态 */
+.news-section {
+  padding: 0 40rpx;
+}
+
+.news-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.news-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+}
+
+.news-date {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 16rpx;
+}
+
+.news-update {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+
+
+
+
+/* 骨架屏动画 */
+.feature-icon,
+.scenario-icon,
+.tab-icon {
+  animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}

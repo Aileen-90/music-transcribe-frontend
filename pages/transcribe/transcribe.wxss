@@ -1,0 +1,246 @@
+/* miniprogram/pages/transcribe/transcribe.wxss */
+.container {
+  padding: 20rpx;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #666;
+  display: block;
+}
+
+.card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  border-left: 8rpx solid #4CAF50;
+  padding-left: 20rpx;
+}
+
+.card-title.success {
+  border-left-color: #4CAF50;
+}
+
+.card-title.error {
+  border-left-color: #ff4444;
+}
+
+.upload-area {
+  border: 3rpx dashed #ddd;
+  border-radius: 15rpx;
+  padding: 60rpx 30rpx;
+  text-align: center;
+  background: #fafafa;
+}
+
+.upload-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+  color: #999;
+}
+
+.upload-text {
+  font-size: 32rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.upload-hint {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin: 5rpx 0;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 10rpx;
+}
+
+.file-icon {
+  font-size: 60rpx;
+  margin-right: 20rpx;
+}
+
+.file-details {
+  flex: 1;
+}
+
+.file-name {
+  font-size: 28rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 5rpx;
+}
+
+.file-size {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.remove-btn {
+  background: #ff4444;
+  color: white;
+  border-radius: 20rpx;
+  padding: 10rpx 20rpx;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 50rpx;
+  padding: 25rpx;
+  font-size: 32rpx;
+  width: 100%;
+}
+
+.hint {
+  display: block;
+  text-align: center;
+  margin-top: 20rpx;
+  color: #999;
+  font-size: 24rpx;
+}
+
+.processing {
+  text-align: center;
+  padding: 30rpx;
+}
+
+.spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #f3f3f3;
+  border-top: 6rpx solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.progress-text {
+  font-size: 28rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.progress-percent {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+  margin-top: 10rpx;
+}
+
+.result-content {
+  padding: 20rpx;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.label {
+  color: #666;
+  font-size: 28rpx;
+}
+
+.value {
+  color: #333;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.result-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 30rpx;
+}
+
+.action-btn {
+  flex: 1;
+  border-radius: 50rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+.action-btn.download {
+  background: #4CAF50;
+  color: white;
+}
+
+.action-btn.share {
+  background: #2196F3;
+  color: white;
+}
+
+.error-message {
+  color: #ff4444;
+  margin-bottom: 20rpx;
+  display: block;
+  font-size: 28rpx;
+}
+
+.retry-btn {
+  background: #ff4444;
+  color: white;
+  border-radius: 50rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  width: 100%;
+}
+
+.instructions {
+  color: #666;
+}
+
+.instructions text {
+  display: block;
+  padding: 10rpx 0;
+  font-size: 26rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.instructions text:last-child {
+  border-bottom: none;
+}

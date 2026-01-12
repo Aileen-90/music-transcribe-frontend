@@ -1,0 +1,22 @@
+<!-- 仅展示一张图片和一块琴键画布 -->
+<view class="container">
+  <view class="image-area">
+    <image
+      class="fullscreen-image"
+      src="/images/midi-image.jpg"
+      mode="aspectFill"
+    ></image>
+  </view>
+
+  <view class="piano-area">
+    <canvas
+     type="2d"
+     id="pianoCanvasDom"
+     canvas-id="pianoCanvas"
+     class="piano-canvas"
+     style="width: 100%; height: 120px;"
+     bindtouchstart="onPianoTouch"
+     bindtouchmove="onPianoTouch"
+   ></canvas>
+  </view>
+</view>

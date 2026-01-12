@@ -1,0 +1,78 @@
+<!-- pages/user/user.wxml -->
+<view class="user-container">
+  <!-- 用户头像区域 -->
+  <view class="user-header">
+    <view class="avatar-section">
+      <view class="avatar-placeholder"></view>
+      <view class="avatar-info">
+        <view class="name-placeholder"></view>
+        <view class="id-placeholder"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户数据统计 -->
+  <view class="stats-section">
+    <view class="section-title"></view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <view class="stat-value"></view>
+        <view class="stat-label"></view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value"></view>
+        <view class="stat-label"></view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value"></view>
+        <view class="stat-label"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息卡片 -->
+  <view class="info-cards">
+    <view class="section-title"></view>
+    
+    <view class="info-card">
+      <view class="card-header">
+        <view class="card-title"></view>
+        <view class="card-action"></view>
+      </view>
+      <view class="card-content">
+        <view class="info-row">
+          <view class="label"></view>
+          <view class="value"></view>
+        </view>
+        <view class="info-row">
+          <view class="label"></view>
+          <view class="value"></view>
+        </view>
+        <view class="info-row">
+          <view class="label"></view>
+          <view class="value short"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="info-card">
+      <view class="card-header">
+        <view class="card-title"></view>
+      </view>
+      <view class="card-content">
+        <view class="tag-list">
+          <view class="tag"></view>
+          <view class="tag"></view>
+          <view class="tag"></view>
+          <view class="tag"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <view class="btn-placeholder primary"></view>
+    <view class="btn-placeholder secondary"></view>
+  </view>
+</view>

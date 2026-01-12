@@ -1,0 +1,82 @@
+<!-- pages/modules/modules.wxml -->
+<view class="modules-container">
+  <!-- 标题 -->
+  <view class="page-title">创作你的乐谱！</view>
+  
+  <!-- 模块网格 -->
+  <view class="modules-grid">
+    <!-- 第一行：两个等高模块 -->
+    <view class="module-card tall" bindtap="onModuleTap" data-id="education">
+      <view class="module-header">
+        <view class="module-icon">📖</view>
+        <view class="module-title">语言生谱</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">输入音乐风格</view>
+        <view class="module-desc">可控制节奏与调性</view>
+      </view>
+      <view class="module-tag">文字</view>
+    </view>
+
+    <view class="module-card tall" bindtap="onModuleTap" data-id="medical">
+      <view class="module-header">
+        <view class="module-icon">🎼</view>
+        <view class="module-title">乐谱修改</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">上传乐谱</view>
+        <view class="module-desc">进行旋律调整</view>
+      </view>
+      <view class="module-tag">乐谱</view>
+    </view>
+
+    <!-- 第二行：两个不等高模块 -->
+    <view class="module-card short" bindtap="onModuleTap" data-id="education2">
+      <view class="module-header">
+        <view class="module-icon">🎵</view>
+        <view class="module-title">音乐创作</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">基于音乐进行再创作</view>
+        <view class="module-desc"></view>
+      </view>
+      <view class="module-tag">音乐</view>
+    </view>
+
+    <view class="module-card medium" bindtap="onModuleTap" data-id="government">
+      <view class="module-header">
+        <view class="module-icon">📷</view>
+        <view class="module-title">图片配乐</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">给图片配上合适的音乐</view>
+        <view class="module-desc">用音乐描述画面</view>
+      </view>
+      <view class="module-tag">图片</view>
+    </view>
+
+    <!-- 第三行：两个模块 -->
+    <view class="module-card medium" bindtap="onModuleTap" data-id="finance">
+      <view class="module-header">
+        <view class="module-icon">☀️</view>
+        <view class="module-title">随机生成</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">让AI随机生成音乐</view>
+        <view class="module-desc">收获惊喜</view>
+      </view>
+      <view class="module-tag">其它</view>
+    </view>
+
+    <view class="module-card short" bindtap="onModuleTap" data-id="enterprise">
+      <view class="module-header">
+        <view class="module-icon">🏢</view>
+        <view class="module-title">我的乐谱库</view>
+      </view>
+      <view class="module-content">
+        <view class="module-desc">创作纪录</view>
+      </view>
+      <view class="module-tag">我的</view>
+    </view>
+  </view>
+</view>

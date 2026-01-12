@@ -1,0 +1,95 @@
+<!-- miniprogram/pages/transcribe/transcribe.wxml -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">🎵 音频转录</text>
+    <text class="subtitle">上传音频，一键生成MIDI乐谱</text>
+  </view>
+
+  <!-- 文件选择 -->
+  <view class="card">
+    <view class="card-title">1. 选择音频文件</view>
+
+    <view class="upload-area" bindtap="chooseAudio" wx:if="{{!audioFile}}">
+      <view class="upload-icon">📁</view>
+      <text class="upload-text">点击选择音频文件</text>
+      <text class="upload-hint">支持 MP3、WAV、M4A 格式</text>
+      <text class="upload-hint">最大 10MB，建议时长 ≤ 5分钟</text>
+    </view>
+
+    <view class="file-info" wx:if="{{audioFile}}">
+      <view class="file-icon">🎵</view>
+      <view class="file-details">
+        <text class="file-name">{{audioFile.name}}</text>
+        <text class="file-size">大小: {{formattedSize}}</text>
+      </view>
+      <button class="remove-btn" bindtap="removeFile" size="mini">移除</button>
+    </view>
+  </view>
+
+  <!-- 转录按钮 -->
+  <view class="card" wx:if="{{audioFile && !isProcessing}}">
+    <view class="card-title">2. 开始转录</view>
+    <button class="primary-btn" bindtap="startTranscription">
+      开始转换
+    </button>
+    <text class="hint">处理时间根据音频长度而定</text>
+  </view>
+
+  <!-- 处理进度 -->
+  <view class="card" wx:if="{{isProcessing}}">
+    <view class="card-title">转换中...</view>
+
+    <view class="processing">
+      <view class="spinner"></view>
+      <text class="progress-text">{{progressText}}</text>
+      <progress percent="{{progress}}" stroke-width="6" color="#4CAF50" active />
+      <text class="progress-percent">{{progress}}%</text>
+    </view>
+  </view>
+
+  <!-- 结果展示 -->
+  <view class="card" wx:if="{{result}}">
+    <view class="card-title success">🎉 转换成功！</view>
+
+    <view class="result-content">
+      <view class="result-item">
+        <text class="label">文件名：</text>
+        <text class="value">{{result.filename}}</text>
+      </view>
+
+      <view class="result-item">
+        <text class="label">音符数量：</text>
+        <text class="value">{{result.notes_count}} 个</text>
+      </view>
+
+      <view class="result-actions">
+        <button class="action-btn download" bindtap="downloadResult">
+          ⬇️ 下载MIDI文件
+        </button>
+
+        <button class="action-btn share" bindtap="shareResult">
+          ↗️ 分享结果
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="card error" wx:if="{{error}}">
+    <view class="card-title">❌ 出错了</view>
+    <text class="error-message">{{error}}</text>
+    <button class="retry-btn" bindtap="retryTranscription">重试</button>
+  </view>
+
+  <!-- 使用说明 -->
+  <view class="card">
+    <view class="card-title">💡 使用说明</view>
+    <view class="instructions">
+      <text>1. 选择钢琴或其他乐器的音频文件</text>
+      <text>2. 点击"开始转换"按钮</text>
+      <text>3. 等待处理完成（云端AI处理）</text>
+      <text>4. 下载MIDI文件，可用音乐软件打开</text>
+    </view>
+  </view>
+</view>

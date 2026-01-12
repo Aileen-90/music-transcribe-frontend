@@ -1,0 +1,143 @@
+/* pages/modules/modules.wxml */
+.modules-container {
+  padding: 30rpx;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.modules-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.module-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  width: calc(50% - 12rpx); /* 一排两个，减去间隙的一半 */
+  box-sizing: border-box;
+}
+
+/* 不同高度的模块 */
+.module-card.tall {
+  height: 320rpx;
+}
+
+.module-card.medium {
+  height: 280rpx;
+}
+
+.module-card.short {
+  height: 240rpx;
+}
+
+.module-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.module-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+}
+
+.module-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.module-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.module-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 12rpx;
+}
+
+.module-desc:last-child {
+  margin-bottom: 0;
+}
+
+.module-tag {
+  align-self: flex-start;
+  background: #e3f2fd;
+  color: #1976d2;
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  margin-top: 20rpx;
+}
+
+/* 不同模块的颜色主题 */
+.module-card[data-id="education"] .module-tag,
+.module-card[data-id="education2"] .module-tag {
+  background: #e8f5e8;
+  color: #2e7d32;
+}
+
+.module-card[data-id="medical"] .module-tag {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.module-card[data-id="government"] .module-tag {
+  background: #f3e5f5;
+  color: #7b1fa2;
+}
+
+.module-card[data-id="finance"] .module-tag {
+  background: #fff8e1;
+  color: #f57f17;
+}
+
+.module-card[data-id="enterprise"] .module-tag {
+  background: #e0f2f1;
+  color: #00695c;
+}
+
+/* 点击效果 */
+.module-card:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .module-card.tall {
+    height: 300rpx;
+  }
+  
+  .module-card.medium {
+    height: 260rpx;
+  }
+  
+  .module-card.short {
+    height: 220rpx;
+  }
+  
+  .module-title {
+    font-size: 28rpx;
+  }
+}

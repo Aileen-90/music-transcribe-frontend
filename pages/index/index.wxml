@@ -1,0 +1,69 @@
+<!-- pages/portal/portal.wxml -->
+<view class="portal-container">
+  <!-- 顶部横幅 -->
+  <view class="banner-section">
+    <view class="banner-title">生成你的乐谱</view>
+    <view class="banner-subtitle">多模态乐谱生成、庞大乐谱库，立即获取可弹奏的乐谱</view>
+    <view class="feature-grid">
+      <navigator url="/pages/transcribe/transcribe" class="feature-item">
+        <view class="feature-icon"></view>
+        <view class="feature-text">听音识谱</view>
+      </navigator>
+      <view class="feature-item">
+        <view class="feature-icon"></view>
+        <view class="feature-text">图片生谱</view>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon"></view>
+        <view class="feature-text">乐谱社区</view>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon"></view>
+        <view class="feature-text">我的乐谱</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 应用场景 -->
+  <view class="scenarios-section">
+    <view class="section-header">
+      <view class="section-title">弹奏建议</view>
+    </view>
+    <view class="scenarios-grid">
+      <view class="scenario-card">
+        <view class="scenario-icon education"></view>
+        <view class="scenario-content">
+          <view class="scenario-name">练习曲</view>
+          <view class="scenario-desc">每天一首适合自己的练习曲</view>
+        </view>
+      </view>
+      <view class="scenario-card">
+        <view class="scenario-icon medical"></view>
+        <view class="scenario-content">
+          <view class="scenario-name">流行</view>
+          <view class="scenario-desc">猜你喜欢</view>
+        </view>
+      </view>
+      <view class="scenario-card">
+        <view class="scenario-icon government"></view>
+        <view class="scenario-content">
+          <view class="scenario-name">古典</view>
+          <view class="scenario-desc">听听大师们的作品</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最新动态 -->
+  <view class="news-section">
+    <view class="section-header">
+      <view class="section-title">今日新谱</view>
+      <view class="more-link">更多 ></view>
+    </view>
+    <view class="news-card">
+      <view class="news-title">最新电影的主题曲，难度中等</view>
+      <view class="news-date">2024-12-26 11:02:37</view>
+      <view class="news-update">包括五线谱和简谱版本，自制乐谱请支持。</view>
+    </view>
+  </view>
+</view>
