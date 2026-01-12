@@ -194,6 +194,106 @@ export function healthCheck() {
   })
 }
 
+// api.js 中添加
+
+/**
+ * 检查PDF支持
+ */
+export function checkPDFSupport() {
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: `${BASE_URL}/api/check-pdf-support`,
+      success: (res) => {
+        if (res.data.success) {
+          resolve(res.data);
+        } else {
+          reject(res.data.error);
+        }
+      },
+      fail: reject
+    });
+  });
+}
+
+/**
+ * 生成PDF乐谱
+ */
+export function generatePDF(midiFilename) {
+  return new Promise((resolve, reject) => {
+    wx.showLoading({
+      title: '生成乐谱中...',
+      mask: true
+    });
+    
+    wx.request({
+      url: `${BASE_URL}/api/convert-to-pdf/${encodeURIComponent(midiFilename)}`,
+      method: 'GET',
+      success: (res) => {
+        wx.hideLoading();
+        
+        if (res.data.success) {
+          resolve(res.data);
+        } else {
+          reject(res.data.error || 'PDF生成失败');
+        }
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        reject('网络错误: ' + err.errMsg);
+      }
+    });
+  });
+}
+
+/**
+ * 直接上传MIDI生成PDF
+ */
+export function convertMIDIToPDF(filePath, fileName) {
+  return new Promise((resolve, reject) => {
+    wx.showLoading({
+      title: '上传并转换...',
+      mask: true
+    });
+    
+    wx.uploadFile({
+      url: `${BASE_URL}/api/generate-pdf`,
+      filePath: filePath,
+      name: 'file',
+      formData: {
+        'original_name': fileName
+      },
+      success: (res) => {
+        wx.hideLoading();
+        
+        if (res.statusCode === 200) {
+          // 对于直接返回PDF文件的情况
+          console.log('PDF文件下载响应');
+          resolve({
+            success: true,
+            isFile: true,
+            data: res.data  // PDF二进制数据
+          });
+        } else {
+          try {
+            const data = JSON.parse(res.data);
+            if (data.success) {
+              resolve(data);
+            } else {
+              reject(data.error);
+            }
+          } catch (e) {
+            reject('服务器响应错误');
+          }
+        }
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        reject('上传失败: ' + err.errMsg);
+      }
+    });
+  });
+}
+
 export default {
   transcribeAudio,
   downloadMIDIFile,

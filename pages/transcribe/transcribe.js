@@ -1,10 +1,18 @@
 // miniprogram/pages/transcribe/transcribe.js
-import { transcribeAudio, downloadMIDIFile, saveFileToLocal, openMIDIFile } from '../../utils/api.js'
+import { 
+  transcribeAudio, 
+  downloadMIDIFile, 
+  saveFileToLocal, 
+  openMIDIFile,
+  checkPDFSupport,    // 新增：检查PDF支持
+  generatePDF         // 新增：生成PDF
+} from '../../utils/api.js'
 
 Page({
   data: {
     // 文件相关
     audioFile: null,
+    formattedSize: '0.00 MB',
 
     // 处理状态
     isProcessing: false,
@@ -126,11 +134,8 @@ Page({
           result: result
         })
 
-        wx.showToast({
-          title: '转换成功！',
-          icon: 'success',
-          duration: 2000
-        })
+        // 显示转换成功，并提供选项
+        that.showSuccessOptions(result);
       })
       .catch(error => {
         console.error('转录失败:', error)
@@ -148,26 +153,109 @@ Page({
       })
   },
 
-  // 下载结果
-  downloadResult() {
+  // 显示成功后的选项
+  showSuccessOptions(result) {
+    const that = this;
+    
+    // 如果有PDF支持，显示更多选项
+    if (result.pdf_supported) {
+      wx.showModal({
+        title: '🎵 转换成功！',
+        content: `包含 ${result.notes_count || 0} 个音符\n\n请选择要下载的格式：`,
+        cancelText: 'MIDI文件',
+        confirmText: 'PDF乐谱',
+        success(res) {
+          if (res.confirm) {
+            // 用户选择PDF
+            that.generatePDF();
+          } else {
+            // 用户选择MIDI或取消
+            that.downloadOrGenerate();
+          }
+        }
+      });
+    } else {
+      // 只有MIDI功能
+      wx.showToast({
+        title: '转换成功！',
+        icon: 'success',
+        duration: 2000
+      });
+      
+      // 稍后显示下载选项
+      setTimeout(() => {
+        that.downloadOrGenerate();
+      }, 1500);
+    }
+  },
+
+  // 添加PDF生成按钮
+  downloadOrGenerate() {
+    const that = this;
+    const result = this.data.result;
+    
+    if (!result) return;
+    
+    const actions = ['下载MIDI文件'];
+    
+    // 如果有PDF支持，添加PDF选项
+    if (result.pdf_supported) {
+      actions.push('生成PDF乐谱');
+      actions.push('两者都要');
+    }
+    
+    wx.showActionSheet({
+      itemList: actions,
+      success: (res) => {
+        const tapIndex = res.tapIndex;
+        
+        if (result.pdf_supported) {
+          // 有PDF支持的情况
+          switch(tapIndex) {
+            case 0: // 下载MIDI
+              that.downloadMIDI();
+              break;
+            case 1: // 生成PDF
+              that.generatePDF();
+              break;
+            case 2: // 两者都要
+              that.downloadMIDI().then(() => {
+                setTimeout(() => that.generatePDF(), 1000);
+              });
+              break;
+          }
+        } else {
+          // 只有MIDI的情况
+          switch(tapIndex) {
+            case 0: // 下载MIDI
+              that.downloadMIDI();
+              break;
+          }
+        }
+      }
+    });
+  },
+
+  // 下载MIDI（修改原有的downloadResult）
+  downloadMIDI() {
     if (!this.data.result || !this.data.result.filename) {
       wx.showToast({
         title: '没有可下载的文件',
         icon: 'error'
       })
-      return
+      return Promise.reject('没有文件');
     }
 
     const that = this
     const filename = this.data.result.filename
 
     wx.showLoading({
-      title: '准备下载...',
+      title: '下载MIDI中...',
       mask: true
     })
 
     // 1. 下载文件
-    downloadMIDIFile(filename)
+    return downloadMIDIFile(filename)
       .then(tempFilePath => {
         wx.hideLoading()
 
@@ -175,54 +263,165 @@ Page({
         return saveFileToLocal(tempFilePath, filename)
       })
       .then(savedFilePath => {
-        // 3. 打开文件
-        openMIDIFile(savedFilePath)
+        // 3. 显示成功消息（不尝试打开MIDI）
+        wx.showModal({
+          title: '🎵 MIDI下载成功',
+          content: 'MIDI文件已保存到本地\n\n请使用音乐软件（如FL Studio、Cubase等）打开',
+          showCancel: false,
+          confirmText: '好的',
+          success: () => {
+            // 记录成功
+            console.log('MIDI文件保存路径:', savedFilePath);
+          }
+        });
+        
+        return savedFilePath;
       })
       .catch(error => {
         wx.hideLoading()
+        console.error('MIDI下载失败:', error);
         wx.showToast({
-          title: error,
+          title: typeof error === 'string' ? error : '下载失败',
           icon: 'error',
           duration: 3000
         })
+        throw error;
       })
   },
 
-  // 分享结果
+  // 生成PDF
+  generatePDF() {
+    const that = this;
+    const result = this.data.result;
+    
+    if (!result || !result.filename) {
+      wx.showToast({
+        title: '没有可生成的文件',
+        icon: 'error'
+      })
+      return;
+    }
+    
+    const filename = result.filename;
+    
+    wx.showLoading({
+      title: '正在生成PDF乐谱...',
+      mask: true
+    });
+    
+    // 先检查PDF支持
+    checkPDFSupport()
+      .then(support => {
+        if (!support.pdf_supported) {
+          wx.hideLoading();
+          wx.showModal({
+            title: '功能不可用',
+            content: 'PDF生成功能暂时不可用，请下载MIDI文件后用电脑转换',
+            showCancel: false
+          });
+          return Promise.reject('PDF功能不可用');
+        }
+        
+        // 生成PDF
+        return generatePDF(filename);
+      })
+      .then(pdfResult => {
+        wx.hideLoading();
+        
+        // 下载PDF文件
+        return downloadMIDIFile(pdfResult.pdf_filename || pdfResult.filename);
+      })
+      .then(tempFilePath => {
+        // 保存PDF到本地
+        const pdfName = `乐谱_${Date.now()}.pdf`;
+        return saveFileToLocal(tempFilePath, pdfName);
+      })
+      .then(savedPath => {
+        wx.showModal({
+          title: '🎼 PDF生成成功',
+          content: '乐谱PDF已保存到本地，可以用PDF阅读器打开',
+          showCancel: false,
+          confirmText: '好的'
+        });
+        
+        // 尝试打开PDF
+        wx.openDocument({
+          filePath: savedPath,
+          fileType: 'pdf',
+          success: () => console.log('PDF打开成功'),
+          fail: () => {
+            console.log('PDF打开失败，请用其他应用打开');
+            // 显示提示
+            wx.showToast({
+              title: '请用其他应用打开PDF',
+              icon: 'none'
+            });
+          }
+        });
+      })
+      .catch(error => {
+        wx.hideLoading();
+        console.error('PDF生成失败:', error);
+        wx.showToast({
+          title: typeof error === 'string' ? error : 'PDF生成失败',
+          icon: 'error',
+          duration: 3000
+        });
+      });
+  },
+
+  // 分享结果（修复版）
   shareResult() {
     if (!this.data.result) return
 
+    // 显示分享菜单
     wx.showShareMenu({
-      withShareTicket: true
-    })
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    });
+    
+    wx.showToast({
+      title: '请点击右上角分享',
+      icon: 'none',
+      duration: 2000
+    });
+  },
 
-    // 或者显示分享选项
-    wx.showActionSheet({
-      itemList: ['分享给好友', '生成分享图'],
-      success(res) {
-        if (res.tapIndex === 0) {
-          // 分享给好友
-          wx.shareAppMessage({
-            title: '我刚用音乐转录助手生成了MIDI乐谱',
-            path: '/pages/transcribe/transcribe'
-          })
-        }
-      }
-    })
+  // 页面分享（修复版）
+  onShareAppMessage() {
+    const result = this.data.result;
+    let title = '音乐转录助手 - 一键将音频转为乐谱';
+    
+    if (result) {
+      title = `我用音乐转录助手生成了${result.notes_count || '一段'}MIDI乐谱！`;
+    }
+    
+    return {
+      title: title,
+      path: '/pages/transcribe/transcribe',
+      imageUrl: '/images/share.jpg'
+    }
+  },
+
+  // 分享到朋友圈
+  onShareTimeline() {
+    const result = this.data.result;
+    let title = '音乐转录助手';
+    
+    if (result) {
+      title = `${result.notes_count || 0}个音符的MIDI乐谱`;
+    }
+    
+    return {
+      title: title,
+      query: '',
+      imageUrl: '/images/share.jpg'
+    }
   },
 
   // 重试
   retryTranscription() {
     this.setData({ error: null })
     this.startTranscription()
-  },
-
-  // 页面分享
-  onShareAppMessage() {
-    return {
-      title: '音乐转录助手 - 一键将音频转为乐谱',
-      path: '/pages/transcribe/transcribe',
-      imageUrl: '/images/share.jpg'
-    }
   }
 })
