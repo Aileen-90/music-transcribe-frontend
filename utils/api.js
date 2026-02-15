@@ -294,6 +294,37 @@ export function convertMIDIToPDF(filePath, fileName) {
   });
 }
 
+/**
+ * 获取乐谱渲染数据（VexFlow格式）
+ * @param {string} filename - MIDI文件名
+ */
+export function getScoreData(filename) {
+  return new Promise((resolve, reject) => {
+    console.log('获取乐谱数据:', filename);
+    
+    wx.request({
+      url: `${BASE_URL}/api/score-data/${encodeURIComponent(filename)}`,
+      method: 'GET',
+      success: (res) => {
+        if (res.statusCode === 200) {
+          if (res.data.success) {
+            console.log('乐谱数据获取成功');
+            resolve(res.data);
+          } else {
+            reject(res.data.error || '获取乐谱数据失败');
+          }
+        } else {
+          reject(`服务器错误: ${res.statusCode}`);
+        }
+      },
+      fail: (err) => {
+        console.error('获取乐谱数据失败:', err);
+        reject('网络请求失败，请检查连接');
+      }
+    });
+  });
+}
+
 export default {
   transcribeAudio,
   downloadMIDIFile,

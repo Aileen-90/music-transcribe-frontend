@@ -5,7 +5,8 @@ import {
   saveFileToLocal, 
   openMIDIFile,
   checkPDFSupport,    // 新增：检查PDF支持
-  generatePDF         // 新增：生成PDF
+  generatePDF,        // 新增：生成PDF
+  getScoreData        // 新增：获取乐谱数据
 } from '../../utils/api.js'
 
 Page({
@@ -58,45 +59,92 @@ Page({
     
     this.setData({ isRenderingScore: true })
     
-    // 使用setTimeout确保Canvas已渲染
-    setTimeout(() => {
-      const ctx = wx.createCanvasContext('scoreCanvas')
-      
-      // 清空Canvas
-      ctx.clearRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
-      
-      // 设置背景
-      ctx.setFillStyle('#ffffff')
-      ctx.fillRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
-      
-      // 设置文本样式
-      ctx.setFillStyle('#333333')
-      ctx.setFontSize(14)
-      ctx.setTextAlign('center')
-      
-      // 渲染乐谱信息
-      ctx.fillText('🎼 乐谱预览', this.data.canvasWidth / 2, 30)
-      ctx.fillText(`音符数量: ${this.data.result.notes_count}`, this.data.canvasWidth / 2, 60)
-      ctx.fillText('使用VexFlow渲染', this.data.canvasWidth / 2, 90)
-      
-      // 渲染简单的五线谱示例
-      this.drawStaff(ctx, 50, 120)
-      
-      // 渲染音符示例
-      this.drawNotes(ctx)
-      
-      // 绘制到Canvas
-      ctx.draw()
-      
-      this.setData({ isRenderingScore: false })
-      
-      wx.showToast({
-        title: '乐谱渲染完成',
-        icon: 'success',
-        duration: 1000
+    // 从后端获取乐谱数据
+    getScoreData(this.data.result.filename)
+      .then(scoreData => {
+        console.log('获取到乐谱数据:', scoreData)
+        
+        // 使用setTimeout确保Canvas已渲染
+        setTimeout(() => {
+          const ctx = wx.createCanvasContext('scoreCanvas')
+          
+          // 清空Canvas
+          ctx.clearRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
+          
+          // 设置背景
+          ctx.setFillStyle('#ffffff')
+          ctx.fillRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
+          
+          if (scoreData && scoreData.score_data) {
+            // 使用真实的乐谱数据渲染
+            this.renderRealScore(ctx, scoreData.score_data)
+          } else {
+            // 使用备用的简单渲染
+            this.renderFallbackScore(ctx)
+          }
+          
+          // 绘制到Canvas
+          ctx.draw()
+          
+          this.setData({ isRenderingScore: false })
+          
+          wx.showToast({
+            title: '乐谱渲染完成',
+            icon: 'success',
+            duration: 1000
+          })
+          
+        }, 100)
       })
-      
-    }, 100)
+      .catch(error => {
+        console.error('获取乐谱数据失败:', error)
+        
+        // 使用备用的简单渲染
+        setTimeout(() => {
+          const ctx = wx.createCanvasContext('scoreCanvas')
+          this.renderFallbackScore(ctx)
+          ctx.draw()
+          this.setData({ isRenderingScore: false })
+        }, 100)
+      })
+  },
+
+  // 渲染真实乐谱数据
+  renderRealScore(ctx, scoreData) {
+    // 设置文本样式
+    ctx.setFillStyle('#333333')
+    ctx.setFontSize(14)
+    ctx.setTextAlign('center')
+    
+    // 渲染乐谱信息
+    ctx.fillText('🎼 真实乐谱预览', this.data.canvasWidth / 2, 30)
+    ctx.fillText(`音符数量: ${this.data.result.notes_count}`, this.data.canvasWidth / 2, 60)
+    ctx.fillText('基于MIDI数据渲染', this.data.canvasWidth / 2, 90)
+    
+    // 渲染五线谱
+    this.drawStaff(ctx, 30, 120)
+    
+    // 渲染真实音符
+    this.drawRealNotes(ctx, scoreData)
+  },
+
+  // 渲染备用乐谱
+  renderFallbackScore(ctx) {
+    // 设置文本样式
+    ctx.setFillStyle('#333333')
+    ctx.setFontSize(14)
+    ctx.setTextAlign('center')
+    
+    // 渲染乐谱信息
+    ctx.fillText('🎼 乐谱预览', this.data.canvasWidth / 2, 30)
+    ctx.fillText(`音符数量: ${this.data.result.notes_count}`, this.data.canvasWidth / 2, 60)
+    ctx.fillText('使用VexFlow渲染', this.data.canvasWidth / 2, 90)
+    
+    // 渲染简单的五线谱示例
+    this.drawStaff(ctx, 50, 120)
+    
+    // 渲染音符示例
+    this.drawNotes(ctx)
   },
 
   // 绘制五线谱
@@ -135,6 +183,59 @@ Page({
       // 绘制音符杆
       ctx.fillRect(note.x + 3, note.y - 15, 2, 15)
     })
+  },
+
+  // 绘制真实音符数据
+  drawRealNotes(ctx, scoreData) {
+    ctx.setFillStyle('#000000')
+    
+    if (!scoreData.staves || !scoreData.staves[0].notes) {
+      this.drawNotes(ctx) // 备用方案
+      return
+    }
+    
+    const notes = scoreData.staves[0].notes
+    const startX = 50
+    const baseY = 120
+    
+    notes.forEach((noteObj, index) => {
+      const x = startX + index * 40
+      const y = baseY + this.getNoteYOffset(noteObj.keys[0])
+      
+      // 绘制音符头
+      ctx.beginPath()
+      ctx.arc(x, y, 4, 0, 2 * Math.PI)
+      ctx.fill()
+      
+      // 绘制音符杆
+      ctx.fillRect(x + 3, y - 15, 2, 15)
+      
+      // 绘制音符时值标记
+      this.drawNoteDuration(ctx, x, y, noteObj.duration)
+    })
+  },
+
+  // 根据音符名称获取Y轴偏移
+  getNoteYOffset(noteName) {
+    const noteMap = {
+      'c/4': 0, 'd/4': -10, 'e/4': -20, 'f/4': -30, 'g/4': -40,
+      'a/4': -50, 'b/4': -60, 'c/5': -70
+    }
+    return noteMap[noteName] || 0
+  },
+
+  // 绘制音符时值标记
+  drawNoteDuration(ctx, x, y, duration) {
+    ctx.setFontSize(10)
+    ctx.setTextAlign('left')
+    ctx.setFillStyle('#666')
+    
+    const durationMap = {
+      'w': '全', 'h': '二分', 'q': '四分', '8': '八分', '16': '十六分'
+    }
+    
+    const text = durationMap[duration] || duration
+    ctx.fillText(text, x - 15, y + 20)
   },
 
   // 保存乐谱图片
