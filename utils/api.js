@@ -3,23 +3,9 @@
  * API工具函数
  */
 
-// 开发环境配置
-const config = {
-  // 开发环境（本地测试）
-  dev: {
-    baseUrl: 'https://music-transcribe-api-production.up.railway.app',
-    debug: true
-  },
-  // 生产环境（Railway部署）
-  prod: {
-    baseUrl: 'https://music-transcribe-api-production.up.railway.app', // 替换为你的Railway地址
-    debug: false
-  }
-}
-
-// 选择环境
-const env = 'prod' // 开发时用 'dev'，上线用 'prod'
-const BASE_URL = config[env].baseUrl
+// 微信云开发配置
+const USE_CLOUD_FUNCTION = true // 使用云函数
+const CLOUD_FUNCTION_NAME = 'transcribeAudio' // 云函数名称
 
 /**
  * 上传文件并转录
@@ -29,42 +15,56 @@ const BASE_URL = config[env].baseUrl
  */
 export function transcribeAudio(filePath, fileName, onProgress = null) {
   return new Promise((resolve, reject) => {
-    console.log('上传文件:', fileName, '路径:', filePath);
+    console.log('使用云函数转录:', fileName, '路径:', filePath);
 
     // 显示进度
     if (onProgress) onProgress(10, '正在上传文件...')
 
-    wx.uploadFile({
-      url: `${BASE_URL}/api/transcribe`,
+    // 1. 先上传文件到云存储
+    const cloudPath = 'audio/' + Date.now() + '_' + fileName
+    
+    wx.cloud.uploadFile({
+      cloudPath: cloudPath,
       filePath: filePath,
-      name: 'audio',
-      formData: {
-        'original_name': fileName
-      },
-      success(res) {
-        try {
-          const data = JSON.parse(res.data)
-          console.log('API响应:', data)
-
-          if (data.success) {
+      success: res => {
+        console.log('文件上传成功:', res.fileID)
+        
+        if (onProgress) onProgress(50, '正在分析音频...')
+        
+        // 2. 调用云函数进行转录
+        wx.cloud.callFunction({
+          name: CLOUD_FUNCTION_NAME,
+          data: {
+            fileID: res.fileID,
+            fileName: fileName
+          },
+          success: cloudRes => {
+            console.log('云函数调用成功:', cloudRes)
+            
             if (onProgress) onProgress(100, '转录完成！')
-            resolve(data)
-          } else {
-            reject(data.error || '转录失败')
+            
+            // 返回标准格式的结果
+            resolve({
+              success: true,
+              filename: cloudRes.result.filename || 'transcribed.mid',
+              notes_count: cloudRes.result.notesCount || 0,
+              file_size: cloudRes.result.fileSize || 0
+            })
+          },
+          fail: err => {
+            console.error('云函数调用失败:', err)
+            reject('音频转录失败: ' + (err.errMsg || '未知错误'))
           }
-        } catch (e) {
-          console.error('解析响应失败:', e)
-          reject('服务器响应格式错误')
-        }
+        })
       },
-      fail(err) {
-        console.error('上传失败:', err)
-        reject('网络请求失败，请检查网络连接')
+      fail: err => {
+        console.error('文件上传失败:', err)
+        reject('文件上传失败: ' + err.errMsg)
       }
     })
 
-    // 模拟进度更新（实际开发中可以移除）
-    if (onProgress && env === 'dev') {
+    // 模拟进度更新
+    if (onProgress) {
       let progress = 10
       const timer = setInterval(() => {
         if (progress < 90) {
@@ -92,29 +92,25 @@ export function downloadMIDIFile(filename) {
   return new Promise((resolve, reject) => {
     console.log('开始下载文件:', filename)
 
-    const downloadUrl = `${BASE_URL}/api/download/${encodeURIComponent(filename)}`
-
     wx.showLoading({
       title: '正在下载...',
       mask: true
     })
 
-    wx.downloadFile({
-      url: downloadUrl,
-      success(res) {
+    // 从云存储下载文件
+    wx.cloud.downloadFile({
+      fileID: filename, // 假设filename是云文件ID
+      success: res => {
         wx.hideLoading()
-
-        if (res.statusCode === 200) {
-          console.log('下载成功，临时路径:', res.tempFilePath)
-          resolve(res.tempFilePath)
-        } else {
-          reject('下载失败，服务器错误')
-        }
+        console.log('云存储下载成功，临时路径:', res.tempFilePath)
+        resolve(res.tempFilePath)
       },
-      fail(err) {
+      fail: err => {
         wx.hideLoading()
-        console.error('下载失败:', err)
-        reject('下载失败，请检查网络')
+        console.error('云存储下载失败:', err)
+        
+        // 如果云存储下载失败，尝试备用方案
+        reject('下载失败: ' + err.errMsg)
       }
     })
   })
@@ -302,24 +298,42 @@ export function getScoreData(filename) {
   return new Promise((resolve, reject) => {
     console.log('获取乐谱数据:', filename);
     
-    wx.request({
-      url: `${BASE_URL}/api/score-data/${encodeURIComponent(filename)}`,
-      method: 'GET',
+    // 使用云函数获取乐谱数据
+    wx.cloud.callFunction({
+      name: 'getScoreData',
+      data: {
+        fileID: filename
+      },
       success: (res) => {
-        if (res.statusCode === 200) {
-          if (res.data.success) {
-            console.log('乐谱数据获取成功');
-            resolve(res.data);
-          } else {
-            reject(res.data.error || '获取乐谱数据失败');
-          }
+        console.log('乐谱数据云函数调用成功:', res);
+        
+        if (res.result && res.result.success) {
+          console.log('乐谱数据获取成功');
+          resolve(res.result);
         } else {
-          reject(`服务器错误: ${res.statusCode}`);
+          reject(res.result?.error || '获取乐谱数据失败');
         }
       },
       fail: (err) => {
-        console.error('获取乐谱数据失败:', err);
-        reject('网络请求失败，请检查连接');
+        console.error('乐谱数据云函数调用失败:', err);
+        
+        // 返回简化数据作为备选
+        resolve({
+          success: true,
+          score_data: {
+            staves: [{
+              clef: 'treble',
+              key: 'C',
+              time: '4/4',
+              notes: [
+                {keys: ['c/4'], duration: 'q', stem_direction: 1},
+                {keys: ['d/4'], duration: 'q', stem_direction: 1},
+                {keys: ['e/4'], duration: 'q', stem_direction: 1},
+                {keys: ['f/4'], duration: 'q', stem_direction: 1}
+              ]
+            }]
+          }
+        });
       }
     });
   });

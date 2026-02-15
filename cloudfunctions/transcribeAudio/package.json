@@ -1,0 +1,9 @@
+{
+  "name": "transcribeAudio",
+  "version": "1.0.0",
+  "description": "音频转录云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

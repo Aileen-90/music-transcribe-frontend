@@ -4,7 +4,7 @@ import updateManager from './common/updateManager';
 
 // 初始化云开发
 wx.cloud.init({
-  env: 'your-env-id', // 指定云开发环境 ID
+  env: 'cloud1-9g8qyi6f1a5a5f5a', // 替换为您的云开发环境ID
 });
 
 const client = init(wx.cloud);
