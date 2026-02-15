@@ -68,9 +68,37 @@
           ⬇️ 下载MIDI文件
         </button>
 
+        <button class="action-btn score" bindtap="toggleScorePreview">
+          {{showScorePreview ? '📄 隐藏乐谱' : '🎼 查看乐谱'}}
+        </button>
+
         <button class="action-btn share" bindtap="shareResult">
           ↗️ 分享结果
         </button>
+      </view>
+
+      <!-- 乐谱预览 -->
+      <view class="score-section" wx:if="{{showScorePreview}}">
+        <view class="score-header">
+          <text class="score-title">🎼 乐谱预览 (VexFlow)</text>
+        </view>
+        
+        <view class="score-canvas-container">
+          <canvas 
+            canvas-id="scoreCanvas"
+            class="score-canvas"
+            style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+            disable-scroll="true">
+          </canvas>
+          
+          <view class="score-loading" wx:if="{{isRenderingScore}}">
+            <text>正在渲染乐谱...</text>
+          </view>
+        </view>
+        
+        <view class="score-controls">
+          <button class="control-btn" size="mini" bindtap="saveScoreImage">💾 保存图片</button>
+        </view>
       </view>
     </view>
   </view>

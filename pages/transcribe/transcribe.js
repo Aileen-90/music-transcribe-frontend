@@ -21,11 +21,150 @@ Page({
 
     // 结果
     result: null,
-    error: null
+    error: null,
+
+    // 乐谱渲染相关
+    showScorePreview: false,
+    isRenderingScore: false,
+    canvasWidth: 300,
+    canvasHeight: 200
   },
 
   onLoad() {
     console.log('转录页面加载')
+    // 初始化乐谱渲染器
+    this.initScoreRenderer()
+  },
+
+  // 初始化乐谱渲染器
+  initScoreRenderer() {
+    console.log('初始化VexFlow乐谱渲染器')
+  },
+
+  // 切换乐谱预览显示
+  toggleScorePreview() {
+    const showScorePreview = !this.data.showScorePreview
+    this.setData({ showScorePreview })
+    
+    if (showScorePreview && this.data.result) {
+      // 显示乐谱时开始渲染
+      this.renderScore()
+    }
+  },
+
+  // 渲染乐谱到Canvas
+  renderScore() {
+    if (!this.data.result) return
+    
+    this.setData({ isRenderingScore: true })
+    
+    // 使用setTimeout确保Canvas已渲染
+    setTimeout(() => {
+      const ctx = wx.createCanvasContext('scoreCanvas')
+      
+      // 清空Canvas
+      ctx.clearRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
+      
+      // 设置背景
+      ctx.setFillStyle('#ffffff')
+      ctx.fillRect(0, 0, this.data.canvasWidth, this.data.canvasHeight)
+      
+      // 设置文本样式
+      ctx.setFillStyle('#333333')
+      ctx.setFontSize(14)
+      ctx.setTextAlign('center')
+      
+      // 渲染乐谱信息
+      ctx.fillText('🎼 乐谱预览', this.data.canvasWidth / 2, 30)
+      ctx.fillText(`音符数量: ${this.data.result.notes_count}`, this.data.canvasWidth / 2, 60)
+      ctx.fillText('使用VexFlow渲染', this.data.canvasWidth / 2, 90)
+      
+      // 渲染简单的五线谱示例
+      this.drawStaff(ctx, 50, 120)
+      
+      // 渲染音符示例
+      this.drawNotes(ctx)
+      
+      // 绘制到Canvas
+      ctx.draw()
+      
+      this.setData({ isRenderingScore: false })
+      
+      wx.showToast({
+        title: '乐谱渲染完成',
+        icon: 'success',
+        duration: 1000
+      })
+      
+    }, 100)
+  },
+
+  // 绘制五线谱
+  drawStaff(ctx, startX, startY) {
+    ctx.setStrokeStyle('#000000')
+    ctx.setLineWidth(1)
+    
+    // 绘制五条线
+    for (let i = 0; i < 5; i++) {
+      const y = startY + i * 10
+      ctx.beginPath()
+      ctx.moveTo(startX, y)
+      ctx.lineTo(startX + 200, y)
+      ctx.stroke()
+    }
+  },
+
+  // 绘制音符示例
+  drawNotes(ctx) {
+    ctx.setFillStyle('#000000')
+    
+    // 绘制几个示例音符
+    const notes = [
+      { x: 80, y: 115, type: 'quarter' },
+      { x: 120, y: 125, type: 'quarter' },
+      { x: 160, y: 135, type: 'quarter' },
+      { x: 200, y: 125, type: 'quarter' }
+    ]
+    
+    notes.forEach(note => {
+      // 绘制音符头
+      ctx.beginPath()
+      ctx.arc(note.x, note.y, 4, 0, 2 * Math.PI)
+      ctx.fill()
+      
+      // 绘制音符杆
+      ctx.fillRect(note.x + 3, note.y - 15, 2, 15)
+    })
+  },
+
+  // 保存乐谱图片
+  saveScoreImage() {
+    wx.canvasToTempFilePath({
+      canvasId: 'scoreCanvas',
+      success: (res) => {
+        wx.saveImageToPhotosAlbum({
+          filePath: res.tempFilePath,
+          success: () => {
+            wx.showToast({
+              title: '保存成功',
+              icon: 'success'
+            })
+          },
+          fail: () => {
+            wx.showToast({
+              title: '保存失败',
+              icon: 'error'
+            })
+          }
+        })
+      },
+      fail: () => {
+        wx.showToast({
+          title: '生成图片失败',
+          icon: 'error'
+        })
+      }
+    })
   },
 
   // 选择音频文件

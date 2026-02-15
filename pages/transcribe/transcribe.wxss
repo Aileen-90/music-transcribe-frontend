@@ -244,3 +244,66 @@
 .instructions text:last-child {
   border-bottom: none;
 }
+
+/* 乐谱预览样式 */
+.score-section {
+  margin-top: 30rpx;
+  padding: 30rpx;
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  border: 2rpx solid #e0e0e0;
+}
+
+.score-header {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.score-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+}
+
+.score-canvas-container {
+  position: relative;
+  border: 2rpx solid #ddd;
+  border-radius: 10rpx;
+  background: white;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+
+.score-canvas {
+  display: block;
+  margin: 0 auto;
+}
+
+.score-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #666;
+  font-size: 28rpx;
+}
+
+.score-controls {
+  display: flex;
+  justify-content: center;
+}
+
+.control-btn {
+  background: #2196F3;
+  color: white;
+  border-radius: 30rpx;
+  padding: 15rpx 30rpx;
+  font-size: 26rpx;
+}
+
+.action-btn.score {
+  background: #FF9800;
+  color: white;
+}
